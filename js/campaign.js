@@ -151,7 +151,7 @@ window.Campaign = (() => {
   function destroy() {
     if (!run) return;
     saveLocation();persist();
-    run.input.abort();
+    run.input.abort();clearTimeout(run.cardTimer);
     stopLesson();clearScene();
     run=null;
   }
@@ -249,8 +249,8 @@ window.Campaign = (() => {
     const leave=task?'<button type="button" class="hud-button game-exit" data-cp="leaveTask">'+port().icon('exit',16)+'<span>Выйти из задания</span></button>':
       '<button type="button" class="hud-button game-exit" data-ui="exit">'+port().icon('exit',16)+'<span>Выход</span></button>';
     const notes=run.practice?'':'<button type="button" class="hud-button game-notes" data-cp="notes">'+port().icon('journal',16)+'<span>Улики</span></button>';
-    return '<div class="cp-hud">'+leave+'<div class="cp-hud-group">'+notes+
-      '<button type="button" class="hud-button game-menu" data-ui="menu">'+port().icon('menu',15)+'<span>Меню</span></button></div></div>';
+    return '<div class="cp-hud">'+leave+notes+
+      '<button type="button" class="hud-button game-menu" data-ui="menu">'+port().icon('menu',15)+'<span>Меню</span></button></div>';
   }
 
   function makeShell(type) {
@@ -390,7 +390,9 @@ window.Campaign = (() => {
   function arrival(){
     const s=state(),rows=s.chapter===0?firstWords:introRows().slice(0,2),i=s.arrivalBeat||0;
     if(i>=rows.length)return null;
-    return sheet(...rows[i],{left:i?'previousArrival':null,right:'nextArrival'});
+    // The last line asks the player to walk to the object. Paging on would only repeat it.
+    const last=s.chapter===0&&i===rows.length-1;
+    return sheet(...rows[i],{left:i&&!last?'previousArrival':null,right:last?null:'nextArrival'});
   }
 
   function reentry(){
@@ -482,7 +484,7 @@ window.Campaign = (() => {
     const root=query('.cp-root'),page=query('.cp-page'),heading=query('.cp-heading');
     root.dataset.talk=String(Boolean(run.view));root.dataset.choices=String(Boolean(run.view?.options));
     const chapterLabel='Глава '+(state().chapter+1);
-    heading.textContent=['arrival','reentry'].includes(p)?chapterLabel+' · '+chapter().title:p==='resolution'&&!run.practice?chapterLabel+' пройдена':'';
+    heading.textContent=p==='resolution'&&!run.practice?chapterLabel+' пройдена':'';
     heading.hidden=!heading.textContent;root.dataset.heading=String(!heading.hidden);
     query('.cp-window').inert=false;run.stage?.setInputEnabled(true);
     page.hidden=!run.view;
@@ -497,6 +499,31 @@ window.Campaign = (() => {
     } else page.replaceChildren();
     renderMarkers();objective();
     if(!canInspect())query('.cp-touch').hidden=true;
+    chapterCard();
+  }
+
+  // A title card opens each chapter once: «Глава первая» and the chapter name over its cover.
+  // A cover placed at assets/art/chapters/<n>.jpg replaces the room picture.
+  const ordinals=['первая','вторая','третья','четвёртая','пятая','шестая','седьмая'];
+  function chapterCard(){
+    const s=state();
+    if(run.practice||s.phase!=='arrival'||(s.chapterCards ||= {})[s.chapter]||query('.cp-chapter-card'))return;
+    const ch=chapter(),card=document.createElement('div');
+    card.className='cp-chapter-card';card.dataset.cp='closeCard';card.setAttribute('role','button');card.tabIndex=0;
+    card.innerHTML='<img src="assets/art/chapters/'+(s.chapter+1)+'.jpg" alt="" onerror="this.onerror=null;this.src=\'assets/art/'+ch.art+'.jpg\'">'+
+      '<div class="cp-chapter-text"><p class="cp-chapter-no">Глава '+ordinals[s.chapter]+'</p><h2 class="cp-chapter-name">'+esc(ch.title)+'</h2>'+
+      '<p class="cp-chapter-tap">Нажмите, чтобы начать</p></div>';
+    query('.cp-root').append(card);
+    run.stage?.pause(true);
+    run.cardTimer=setTimeout(closeChapterCard,4500);
+  }
+  function closeChapterCard(){
+    if(!run)return;
+    clearTimeout(run.cardTimer);
+    const card=query('.cp-chapter-card');if(!card)return;
+    const s=state();(s.chapterCards ||= {})[s.chapter]=true;persist();
+    card.classList.add('is-leaving');setTimeout(()=>card.remove(),400);
+    run.stage?.pause(run.paused||Boolean(run.puzzle));
   }
 
   function inspect(i) {
@@ -697,6 +724,7 @@ window.Campaign = (() => {
       case 'home':port().go('home');return;
       case 'previousArrival':s.arrivalBeat=Math.max(0,(s.arrivalBeat||0)-1);break;
       case 'nextArrival':s.arrivalBeat=Math.min(2,(s.arrivalBeat||0)+1);break;
+      case 'closeCard':closeChapterCard();return;
       case 'recoverLetters':setPhase('lesson');return;
       case 'resumeRoute':{
         const rec=s.returnLesson;
@@ -802,6 +830,7 @@ window.Campaign = (() => {
 
   function click(event) {
     if(run.paused||run.puzzle)return;
+    if(event.target.closest('.cp-chapter-card')){closeChapterCard();return;}
     const el=event.target.closest('button[data-cp]');
     if(!el){if(event.target.closest('.cp-line'))revealText();return;}
     if(!run.main.contains(el))return;

@@ -179,11 +179,9 @@
 @media (max-height:460px){.cp-lesson .cp-leaf{width:min(88cqw,calc(75cqh - 82px));}.cp-letter{font-size:min(34cqw,25cqh);}}
 
 /* Кнопка «Улики» и блокнот улик */
-.cp-hud-group { display: flex; gap: 8px; align-items: flex-start; }
-.cp-hud .game-notes { min-height: 54px; min-width: 54px; padding: 8px 16px; font-size: 18px; gap: 8px; }
-.cp-hud .game-notes svg { width: 23px; height: 23px; }
+.cp-hud .game-notes { flex: 1 1 auto; max-width: 340px; margin: 0 10px; }
 @media (max-width: 430px) {
-  .cp-root:not(.cp-mode-room) .cp-hud-group span { display: none; }
+  .cp-root:not(.cp-mode-room) .game-notes span { display: none; }
 }
 .ev-notes { max-height: min(68vh,600px); overflow-y: auto; padding-right: 2px; }
 .ev-goal { margin: 2px 0 12px; }
@@ -199,3 +197,18 @@
 .ev-big { display: block; width: 100%; max-height: 42vh; object-fit: contain; border-radius: 8px; background: #3b2e20; }
 .ev-title { margin: 12px 0 6px; font-size: 1.15em; }
 .ev-text { line-height: 1.42; margin: 0 0 14px; }
+
+/* Заставка главы */
+.cp-chapter-card { position: absolute; inset: 0; z-index: 40; cursor: pointer; overflow: hidden; background: #1e1711;
+  display: flex; align-items: flex-end; justify-content: center; animation: cp-card-in .6s ease both; }
+.cp-chapter-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.82); }
+.cp-chapter-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg,transparent 35%,#1b130cd9 82%); }
+.cp-chapter-text { position: relative; z-index: 1; text-align: center; color: #fbe6b6; padding: 0 20px max(9vh,calc(var(--safe-bottom,0px) + 40px));
+  text-shadow: 0 2px 6px #120c07; }
+.cp-chapter-no { margin: 0; font: 500 clamp(20px,5vw,28px)/1.2 var(--serif,Georgia,serif); letter-spacing: .06em; text-transform: uppercase; color: #e9c47e; }
+.cp-chapter-name { margin: 8px 0 18px; font: 600 clamp(30px,8vw,52px)/1.1 var(--serif,Georgia,serif); }
+.cp-chapter-tap { margin: 0; font-size: 15px; opacity: .75; }
+.cp-chapter-card.is-leaving { animation: cp-card-out .4s ease both; }
+@keyframes cp-card-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cp-card-out { to { opacity: 0; } }
+:root[data-reduced="true"] .cp-chapter-card { animation: none; }
