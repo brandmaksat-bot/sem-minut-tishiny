@@ -271,5 +271,10 @@ window.Casebook=(()=>{
     paint();
     return {pause(v){paused=!!v;up();},destroy(){dead=true;ro.disconnect();host.removeEventListener('click',click);host.removeEventListener('pointerdown',down);host.removeEventListener('pointermove',drag);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);host.replaceChildren();}};
   }
-  return {mount};
+  // Picture of a clue for the notebook: clue 0 and 1 of a chapter, or the branch clue 2 of the chosen branch.
+  function art(chapter,clue,branch=0){
+    const row=clue===2?branchFiles[chapter]?.[branch]:files[chapter]?.[clue];
+    return row?'assets/art/evidence/'+row[0]+'.jpg':'';
+  }
+  return {mount,art};
 })();

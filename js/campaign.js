@@ -744,21 +744,43 @@ window.Campaign = (() => {
     saveLocation();fx('page');persist();show();
   }
 
-  // The notebook: the current goal and every clue found so far, chapter by chapter.
-  function showNotes() {
-    const s=state(),ch=chapter();
+  // The notebook: the chapter goal and a grid of clue pictures. A tap on a picture opens its title and text.
+  // A picture placed at assets/art/clues/<chapter>-<n>.jpg (n = 1, 2, 3a, 3b) replaces the task backdrop.
+  function clueCards(){
+    const s=state();
+    return (s.evidence||[]).filter(e=>Number.isInteger(e.chapter)&&CHAPTERS[e.chapter]).map(e=>{
+      const c=CHAPTERS[e.chapter];
+      let n=c.clues.findIndex(cl=>cl[0]===e.title),branch=0;
+      if(n<0){branch=Math.max(0,c.paths.findIndex(p=>p[2]===e.title));n=2;}
+      const code=(e.chapter+1)+'-'+(n<2?n+1:'3'+'ab'[branch]);
+      return {...e,code,fallback:window.Casebook?.art?.(e.chapter,n,branch)||'assets/art/parchment.jpg'};
+    }).sort((a,b)=>b.chapter-a.chapter);
+  }
+  function notesGrid(){
+    const s=state(),ch=chapter(),cards=clueCards();
     let body='<div class="ev-notes">';
     if(ch.goal)body+='<p class="ev-goal"><b>Цель главы '+(s.chapter+1)+':</b> '+esc(ch.goal)+'</p>';
-    const found=(s.evidence||[]).filter(e=>Number.isInteger(e.chapter)&&CHAPTERS[e.chapter]);
-    if(!found.length)body+='<p class="ev-empty">Улик пока нет. Осматривай места, отмеченные знаком ✧.</p>';
-    for(let c=s.chapter;c>=0;c--){
-      const items=found.filter(e=>e.chapter===c);
-      if(!items.length)continue;
-      body+='<h3 class="ev-chapter">Глава '+(c+1)+' · '+esc(CHAPTERS[c].title)+'</h3><ul class="ev-list">'+
-        items.map(e=>'<li><b>'+esc(e.title)+'</b><span>'+esc(e.text)+'</span></li>').join('')+'</ul>';
-    }
-    port().modal({title:'Улики',body:body+'</div>'});
+    if(!cards.length)body+='<p class="ev-empty">Улик пока нет. Осматривай места, отмеченные знаком ✧.</p>';
+    else body+='<div class="ev-grid">'+cards.map((e,i)=>'<button type="button" class="ev-cell" data-ev="open" data-n="'+i+'" aria-label="'+esc(e.title)+'">'+
+      '<img src="assets/art/clues/'+e.code+'.jpg" data-fallback="'+esc(e.fallback)+'" alt="" loading="lazy" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\';}">'+
+      '<span class="ev-tag">Гл. '+(e.chapter+1)+'</span></button>').join('')+'</div>';
+    return body+'</div>';
   }
+  function noteCard(i){
+    const e=clueCards()[i];if(!e)return notesGrid();
+    return '<div class="ev-notes ev-detail"><img class="ev-big" src="assets/art/clues/'+e.code+'.jpg" data-fallback="'+esc(e.fallback)+'" alt="" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\';}">'+
+      '<h3 class="ev-title">'+esc(e.title)+'</h3><p class="ev-text">'+esc(e.text)+'</p>'+
+      '<button type="button" class="btn ev-back" data-ev="back">'+port().icon('left',16)+' Все улики</button></div>';
+  }
+  function showNotes() {
+    port().modal({title:'Улики',body:notesGrid()});
+  }
+  document.addEventListener('click',event=>{
+    const b=event.target.closest?.('[data-ev]'),box=document.querySelector('#modal-content .menu-body');
+    if(!b||!box||!box.contains(b))return;
+    box.innerHTML=b.dataset.ev==='open'?noteCard(Number(b.dataset.n)):notesGrid();
+    box.closest('#modal-content').scrollTop=0;
+  });
 
   // Leave a route, a letter plate or the radio check and walk back into the chapter room.
   // The transmitter there resumes the same task where it stopped.

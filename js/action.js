@@ -659,7 +659,7 @@ window.FlightDeck = (() => {
         for(const p of [aim,particle,lastSpot,crash,wreck])if(p){p.x*=kx;p.y*=ky;}
         if(particle){particle.vx*=kx;particle.vy*=ky;}
       }
-      const dpr=Math.min(window.devicePixelRatio||1,2);
+      const dpr=Math.min(window.devicePixelRatio||1,2.5);
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.lineJoin='round';ctx.lineCap='round';ctx.imageSmoothingEnabled=true;if('imageSmoothingQuality' in ctx)ctx.imageSmoothingQuality='high';
       sign=clamp(Math.min(w*.16,h*.16),43,77);actorSize=Math.min(w*(mode==='drive'?.315:.25),h*(mode==='drive'?.24:.167));
       paint();

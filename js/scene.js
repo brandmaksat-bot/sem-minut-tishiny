@@ -311,14 +311,14 @@ window.StageScene = (() => {
   function swayPrint(c,img,box,amount) {
     if(!img.complete || !img.naturalWidth || Math.abs(amount)<.05) return;
     const [left,bodyL,bodyR,right,top,bottom,apron]=box;
-    const strip=3;
+    const strip=3,sx=img.naturalWidth/W,sy=img.naturalHeight/H;
     for(let y=top;y<bottom+apron;y+=strip) {
       const row=Math.min(strip,bottom+apron-y),cy=y+row*.5;
       const weight=cy<=bottom?clamp((cy-top)/(bottom-top),0,1):(bottom+apron-cy)/apron;
       const dx=amount*weight;
-      c.drawImage(img,left,y,bodyL-left,row,left,y,bodyL-left+dx,row+.18);
-      c.drawImage(img,bodyL,y,bodyR-bodyL,row,bodyL+dx,y,bodyR-bodyL,row+.18);
-      c.drawImage(img,bodyR,y,right-bodyR,row,bodyR+dx,y,right-bodyR-dx,row+.18);
+      c.drawImage(img,left*sx,y*sy,(bodyL-left)*sx,row*sy,left,y,bodyL-left+dx,row+.18);
+      c.drawImage(img,bodyL*sx,y*sy,(bodyR-bodyL)*sx,row*sy,bodyL+dx,y,bodyR-bodyL,row+.18);
+      c.drawImage(img,bodyR*sx,y*sy,(right-bodyR)*sx,row*sy,bodyR+dx,y,right-bodyR-dx,row+.18);
     }
   }
 
@@ -326,7 +326,9 @@ window.StageScene = (() => {
     if(!img.complete || !img.naturalWidth) return;
     c.save();c.translate(x,y);c.scale(1,ry/rx);
     c.beginPath();c.arc(0,0,rx,0,TAU);c.clip();c.rotate(angle);
-    c.drawImage(img,x-rx,y-ry,2*rx,2*ry,-rx,-rx,2*rx,2*rx);
+    // Source coordinates are scene units; the print itself may be larger than 764 × 508.
+    const sx=img.naturalWidth/W,sy=img.naturalHeight/H;
+    c.drawImage(img,(x-rx)*sx,(y-ry)*sy,2*rx*sx,2*ry*sy,-rx,-rx,2*rx,2*rx);
     c.restore();
   }
 
@@ -383,15 +385,15 @@ window.StageScene = (() => {
 
   function archive(c,img,t) {
     swayPrint(c,img,[441,452,507,516,34,159,9],Math.sin(t*1.8)*3.7);
-    turnWheel(c,img,715.5,238.4,16.9,25.9,t*.80);
-    turnWheel(c,img,708.7,182.4,8.35,12.05,-t*1.24);
+    turnWheel(c,img,719,239,16.9,25.9,t*.80);
+    turnWheel(c,img,711,182,8.35,12.05,-t*1.24);
     c.save();windowArches(c,[[32,79,79,214],[142,67,113,225],[297,80,74,210]]);
     courier(c,-32+((t*13+86)%440),172+Math.sin(t*.34)*2.1,.66,t);c.restore();
   }
 
   function mail(c,img,t) {
     swayPrint(c,img,[186,209,304,319,105,234,11],Math.sin(t*1.72-.3)*7.4);
-    hand(c,59.6,293.4,14,.91+Math.sin(t*2)*.23,1.05);
+    hand(c,62,293,14,.91+Math.sin(t*2)*.23,1.05);
     // A letter in the glass inspection chamber rises and drops as the air cycles.
     c.save();c.beginPath();c.rect(493,179,73,43);c.clip();
     const lift=((t*14+18)%94)-30;
@@ -403,7 +405,7 @@ window.StageScene = (() => {
 
   function dryDock(c,img,t) {
     swayPrint(c,img,[179,197,269,290,103,257,11],Math.sin(t*1.38)*8.7);
-    turnWheel(c,img,265.8,68.3,25.8,27.1,Math.sin(t*1.38)*.071);
+    turnWheel(c,img,266,68,25.8,27.1,Math.sin(t*1.38)*.071);
     // A short signal pennant is tied to the free end of the gaff.
     const tip=Math.sin(t*3.1),mid=Math.sin(t*3.1+.94);
     c.beginPath();c.moveTo(563,35);c.quadraticCurveTo(569,31+mid*2.8,575,34+tip*3.1);
@@ -412,7 +414,7 @@ window.StageScene = (() => {
   }
 
   function observatory(c,img,t) {
-    hand(c,649.9,262.3,23,Math.sin(t*.46)*.84-.35,.95);
+    hand(c,650,259,23,Math.sin(t*.46)*.84-.35,.95);
     // An auxiliary planet rides on the armillary's inner track.
     c.save();c.translate(390.3,220);c.rotate(-.21);
     c.beginPath();c.ellipse(0,0,99,26,0,0,TAU);c.strokeStyle='#6b5134';c.lineWidth=2.4;c.stroke();
@@ -420,11 +422,11 @@ window.StageScene = (() => {
     const a=t*.49+1.6,x=Math.cos(a)*99,y=Math.sin(a)*26;
     ellipse(c,x,y,5.5,5.4,'#a87744','#604832',.95);
     ellipse(c,x-1.6,y-1.6,2.65,2.15,'#e1bd7b');c.restore();
-    turnWheel(c,img,121.5,272,10.5,10.5,t*.12);
+    turnWheel(c,img,122,270,10.5,10.5,t*.12);
   }
 
   function garden(c,img,t) {
-    hand(c,371.7,148.7,42,t*.23,.95);
+    hand(c,373,147,42,t*.23,.95);
     c.save();c.beginPath();c.ellipse(251,359,165,14,0,0,TAU);c.clip();
     for(let i=0;i<6;i++) {
       const fraction=(t*.42+i*.165)%1;
@@ -450,16 +452,16 @@ window.StageScene = (() => {
     const gradient=c.createLinearGradient(418,192,fx,fy);
     gradient.addColorStop(0,'rgba(255,230,151,.29)');gradient.addColorStop(1,'rgba(251,222,140,0)');
     c.fillStyle=gradient;c.beginPath();c.moveTo(418,190);c.lineTo(fx,fy-92);c.lineTo(fx,fy+94);c.closePath();c.fill();c.restore();
-    const radius=19+9*Math.sin(phi)**2,core=c.createRadialGradient(459,187,1,459,187,radius);
+    const radius=19+9*Math.sin(phi)**2,core=c.createRadialGradient(465,186,1,465,186,radius);
     core.addColorStop(0,'rgba(255,242,178,.48)');core.addColorStop(1,'rgba(255,222,153,0)');
-    ellipse(c,459,187,radius,radius,core);
+    ellipse(c,465,186,radius,radius,core);
   }
 
   function council(c,img,t) {
     c.save();windowArches(c,[[18,56,143,161],[200,55,138,169],[623,59,101,174]]);
     courier(c,-30+((t*18+42)%840),152+Math.sin(t*.42)*3,.72,t);c.restore();
-    hand(c,459.1,122.4,53,t*.185-.82,1.25);
-    hand(c,525.7,212.6,14,-t*.47,1.0);
+    hand(c,459,121,53,t*.185-.82,1.25);
+    hand(c,524,211,14,-t*.47,1.0);
     const a=t*.30,x=100+Math.cos(a)*60,y=304+Math.sin(a)*15;
     ellipse(c,x,y,3.8,2,'#bb9560','#644c31',.84);
     ellipse(c,x-.8,y-.6,1.2,.7,'#e4be7e');
