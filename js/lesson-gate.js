@@ -186,7 +186,7 @@ window.LessonGate = (() => {
       if(dead)return;
       const q=visit.round;
       if(!q){
-        host.innerHTML='<section class="rt-page lg-page"><div class="rt-complete">'+icon('sail',47)+'<p>Передатчик настроен.</p><button class="btn" data-lg="finish">В путь '+icon('arrow',17)+'</button></div></section>';return;
+        host.innerHTML='<section class="rt-page lg-page"><div class="rt-complete">'+icon('transmitter-done',64)+'<p>Передатчик настроен.</p><button class="btn" data-lg="finish">В путь '+icon('arrow',17)+'</button></div></section>';return;
       }
       const who=q.role?'Часовщик':'Картограф';
       let prompt,center,buttons;
@@ -201,7 +201,7 @@ window.LessonGate = (() => {
         buttons='<button class="btn" data-lg="hide">Скрыть знак '+icon('right',17)+'</button>';
       }else{
         prompt=q.visual?who+', найди тот же знак.':who+', настрой передатчик по звуку.';
-        center=q.visual?'<div class="rt-covered">'+icon('sail',43)+'</div>':'<button class="rt-listen" data-lg="listen" aria-label="Послушать сигнал">'+icon('volume',46)+'</button>';
+        center=q.visual?'<div class="rt-covered">'+icon('sign-hidden',60)+'</div>':'<button class="rt-listen" data-lg="listen" aria-label="Послушать сигнал">'+icon('listen-big',64)+'</button>';
         buttons='<div class="rt-glyphs">'+q.options.map(i=>'<button data-lg="choose" data-idx="'+i+'" aria-label="'+LETTERS[i].glyph+'">'+glyph(i)+'</button>').join('')+'</div>';
         if(q.blocked)buttons+='<button class="rt-link" data-lg="silent">Сверить по виду</button>';
       }

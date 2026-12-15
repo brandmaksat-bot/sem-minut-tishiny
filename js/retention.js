@@ -255,7 +255,7 @@ window.Retention = (() => {
       if(dead)return;
       const focus=host.contains(document.activeElement)?document.activeElement?.dataset:null;
       if(visit.done){
-        host.innerHTML='<section class="rt-page"><div class="rt-complete">'+icon('compass',55)+'<p>Связь установлена.</p><button class="btn" data-rt="finish">В путь '+icon('arrow',18)+'</button></div></section>';return;
+        host.innerHTML='<section class="rt-page"><div class="rt-complete">'+icon('compass-done',64)+'<p>Связь установлена.</p><button class="btn" data-rt="finish">В путь '+icon('arrow',18)+'</button></div></section>';return;
       }
       const q=visit.round,who=roles[q.role??0];
       const prompt=q.result!==null?(q.result?'Позывной принят.':q.visual?'Вот знак с передатчика.':'Послушай этот знак ещё раз.') :
@@ -266,13 +266,13 @@ window.Retention = (() => {
         controls=(!q.result && !q.visual?'<button class="rt-link" data-rt="again">'+icon('volume',15)+' Повторить</button>':'')+'<button class="btn" data-rt="next">Дальше '+icon('right',17)+'</button>';
       }else if(q.reverse){
         center='<div class="rt-seal">'+glyph(q.i)+'</div>';
-        controls='<div class="rt-voices">'+q.options.map((k,n)=>'<button data-rt="sample" data-idx="'+k+'" class="rt-cylinder" aria-label="Послушать запись '+(n+1)+'">'+icon(handles[n],21)+icon('volume',15)+'</button>').join('')+'</div><button class="btn" data-rt="grade" disabled>Выбрать запись</button>';
+        controls='<div class="rt-voices">'+q.options.map((k,n)=>'<button data-rt="sample" data-idx="'+k+'" class="rt-cylinder" aria-label="Послушать запись '+(n+1)+'">'+icon('record-'+handles[n],54)+icon('listen-small',16)+'</button>').join('')+'</div><button class="btn" data-rt="grade" disabled>Выбрать запись</button>';
       }else if(q.visual && !q.concealed){
         center='<div class="rt-seal">'+glyph(q.i)+'</div>';
         controls='<button class="btn" data-rt="conceal">Скрыть знак '+icon('right',17)+'</button>';
       }else{
         center=q.revealed && !q.visual?'<button class="rt-seal rt-repeat-seal" data-rt="hear" aria-label="Повторить запись">'+glyph(q.i)+'</button>':
-          q.visual?'<div class="rt-covered">'+icon('eye',45)+'</div>':'<button class="rt-listen" data-rt="hear" aria-label="Повторить запись">'+icon('volume',46)+'</button>';
+          q.visual?'<div class="rt-covered">'+icon('sign-hidden',60)+'</div>':'<button class="rt-listen" data-rt="hear" aria-label="Повторить запись">'+icon('listen-big',64)+'</button>';
         controls='<div class="rt-glyphs">'+q.options.map(i=>'<button data-rt="choose" data-idx="'+i+'" aria-label="'+LETTERS[i].glyph+'">'+glyph(i)+'</button>').join('')+'</div>'+
           (!q.visual && !q.revealed?'<button class="rt-link" data-rt="help">Показать знак</button>':'');
       }

@@ -110,3 +110,7 @@ img,canvas{display:block;}
 .film-paused *, .film-paused *:before,.film-paused *:after{animation-play-state:paused!important;}
 :root[data-reduced=true] .film-binding .book-boards,:root[data-reduced=true] .film-binding::before{animation:ink-fade .55s linear both;}
 :root[data-large=true] .film-type{font-size:clamp(20px,5.5cqw,26px);}
+.ico{display:inline-block;flex-shrink:0;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 1px 1px #1d140c8c);}
+.ico.flip{transform:scaleX(-1);}
+.btn .ico,.hud-button .ico,.ink-link .ico{margin-block:-4px;}
+.rt-complete .ico,.rt-covered .ico,.rt-listen .ico{filter:drop-shadow(0 2px 3px #1d140c99);}

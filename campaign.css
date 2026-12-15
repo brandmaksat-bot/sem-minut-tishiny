@@ -229,3 +229,5 @@
 .cp-chapter-card.has-cover::after { background: linear-gradient(180deg,transparent 80%,#10171fcc); }
 .cp-chapter-card.has-cover :is(.cp-chapter-no,.cp-chapter-name) { display: none; }
 .cp-chapter-card.has-cover .cp-chapter-text { padding-bottom: max(3vh,calc(var(--safe-bottom,0px) + 14px)); }
+.cp-pin .ico { filter: drop-shadow(0 0 4px #fff0b8) drop-shadow(0 1px 2px #30271a); }
+.cp-pin.is-near .ico { width: 38px; height: 38px; }

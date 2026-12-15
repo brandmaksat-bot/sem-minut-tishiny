@@ -357,7 +357,7 @@ window.Campaign = (() => {
     box.innerHTML=run.sceneClues.map(([title,,x,y],i)=>
       '<button type="button" class="cp-pin'+(s.phase==='search'&&s.clues.includes(i)?' is-found':' is-lit')+'" data-cp="inspect" data-n="'+i+
       '" aria-label="Подойти к предмету – '+esc(title)+'" title="'+esc(title)+'" style="left:'+(x*100)+'%;top:'+(y*100)+
-      '%"><span aria-hidden="true">'+(s.phase==='reentry'?port().icon('sound',20):s.phase==='search'&&s.clues.includes(i)?'✓':'✧')+'</span></button>').join('');
+      '%"><span aria-hidden="true">'+port().icon(s.phase==='reentry'?'spot-sound':s.phase==='search'&&s.clues.includes(i)?'spot-found':'spot-new',s.phase==='search'&&s.clues.includes(i)?34:42)+'</span></button>').join('');
     updateNear(true);
   }
 

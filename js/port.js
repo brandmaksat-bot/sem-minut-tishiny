@@ -33,7 +33,18 @@
     eye:'<path d="M2 12q10-14 20 0-10 14-20 0z"/><circle cx="12" cy="12" r="3"/>'
   };
   const aliases = {back:'left',next:'right',chevron:'right',search:'compass',letter:'atlas',flight:'sail',drive:'wheel',pulse:'aim',speaker:'volume',file:'journal',notebook:'journal',headphones:'sound',target:'aim',checkCircle:'check',location:'pin',repeat:'rewind',close:'close'};
+  // Painted icons from assets/art/icons; names without a picture keep the line drawing.
+  const art = {exit:'exit',menu:'menu',settings:'settings',close:'close',journal:'clues',file:'clues',notebook:'clues',
+    right:'next',next:'next',chevron:'next',left:'back',back:'back',arrow:'go',diamond:'start-mark',again:'again',repeat:'again',
+    play:'play',volume:'listen-small',speaker:'listen-small',sound:'spot-sound',voice:'voice'};
+  const painted = new Set(['compass-done','transmitter-done','sign-hidden','listen-big','listen-small','record-compass','record-key','record-sail',
+    'spot-new','spot-found','spot-sound','next-big','stamp-done','seal-star','seal-moon','seal-tulip','seal-diamond','seal-clover']);
+  function picture(file, size) {
+    return '<img class="ico" src="assets/art/icons/'+file+'.webp" width="'+size+'" height="'+size+'" alt="" aria-hidden="true" draggable="false">';
+  }
   function icon(name, size = 18) {
+    if (painted.has(name)) return picture(name, size);
+    if (art[name]) return picture(art[name], Math.round(size*1.25));
     return '<svg aria-hidden="true" focusable="false" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+(paths[name] || paths[aliases[name]] || paths.diamond)+'</svg>';
   }
 

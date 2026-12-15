@@ -18,7 +18,8 @@ window.FlightDeck = (() => {
   };
   const families=[[1,2,3,24,27],[4,5,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17,18],[19,20],[5,6,25],[20,21,22]];
   const icons={left:'<path d="M20 12H5m7-7-7 7 7 7"/>',right:'<path d="M4 12h15m-7-7 7 7-7 7"/>',voice:'<path d="M3 9h4l5-4v14l-5-4H3zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/>',again:'<path d="M3 7v5h5m-4 0a8 8 0 1 1 2 6"/>',play:'<path d="m8 5 10 7-10 7z"/>'};
-  const icon=(name,size=21)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+  const painted={left:'next-big',right:'next-big',voice:'voice',again:'again',play:'play'};
+  const icon=(name,size=21)=>painted[name]?`<img class="ico${name==='left'?' flip':''}" src="assets/art/icons/${painted[name]}.webp" width="${Math.round(size*1.2)}" height="${Math.round(size*1.2)}" alt="" aria-hidden="true" draggable="false">`:`<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
   const pngs=new Set(['cart-back','cargo-crate','cargo-chest','cargo-spool','cargo-barrels']);
   function asset(name){if(!images.has(name)){const im=new Image();im.src=`assets/art/vehicles/${name}.${pngs.has(name)?'png':'webp'}`;images.set(name,im);}return images.get(name);}
   function raster(ctx,name,x,y,w,h){const im=asset(name);if(im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h);}

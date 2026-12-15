@@ -121,7 +121,8 @@ window.Casebook=(()=>{
     'loupe':'clock','protocol-copy':'register','postal-note':'../post','blue-waybill':'capsules',
     'bedside':'../garden','dictation':'clock','consent':'../council','sealed-list':'register',
   };
-  const signs={star:'✧',moon:'☾',tulip:'⚜',diamond:'◇',drop:'♧'};
+  const signs={star:'star',moon:'moon',tulip:'tulip',diamond:'diamond',drop:'clover'};
+  const seal=(m,size)=>window.Port.icon('seal-'+signs[m],size);
   const mix=n=>{const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}if(n>1&&a.every((x,i)=>x===i))a.push(a.shift());return a;};
   const pos=[[16,21],[70,16],[42,39],[83,51],[18,72],[63,81]];
   const esc=val=>String(val).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -155,7 +156,7 @@ window.Casebook=(()=>{
       }
       P.persist();
     }
-    const tokenBtn=(i,txt,cls='',attrs='')=>'<button class="cb-token '+cls+'" data-cb="token" data-i="'+i+'" '+attrs+'>'+esc(txt)+'</button>';
+    const tokenBtn=(i,txt,cls='',attrs='')=>'<button class="cb-token '+cls+'" data-cb="token" data-i="'+i+'" '+attrs+'>'+(String(txt).startsWith('<img')?txt:esc(txt))+'</button>';
     function renderChart(s,t){
       const inTrail=new Set(t.trail), canvas='<canvas class="cb-chart-lines" aria-hidden="true"></canvas>';
       return '<div class="cb-chart" role="group" aria-label="Маршрут на карте">'+canvas+s.labels.map((n,i)=>'<button class="cb-place '+(inTrail.has(i)?'marked':'')+'" data-cb="token" data-i="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%"><i></i><span>'+esc(n)+'</span></button>').join('')+'</div>';
@@ -174,10 +175,10 @@ window.Casebook=(()=>{
     }
     function apparatus(s,t){
       if(s.type==='path')return renderChart(s,t);
-      if(s.type==='order')return '<div class="cb-stamps">'+s.labels.map((_,n)=>'<i class="'+(n<t.trail.length?'inked':'')+'">'+(n<t.trail.length?'✦':'·')+'</i>').join('')+'</div><div class="cb-tags">'+t.order.map(i=>tokenBtn(i,s.labels[i],t.trail.includes(i)?'inked':'',t.trail.includes(i)?'disabled':'')).join('')+'</div>';
+      if(s.type==='order')return '<div class="cb-stamps">'+s.labels.map((_,n)=>'<i class="'+(n<t.trail.length?'inked':'')+'">'+(n<t.trail.length?P.icon('stamp-done',26):'·')+'</i>').join('')+'</div><div class="cb-tags">'+t.order.map(i=>tokenBtn(i,s.labels[i],t.trail.includes(i)?'inked':'',t.trail.includes(i)?'disabled':'')).join('')+'</div>';
       if(s.type==='rub'){
         const visible=t.holes.length===4;
-        return '<div class="cb-imprint" aria-label="Восковой оттиск"><span class="cb-sign">'+signs[s.mark]+'</span><div class="cb-dust">'+[0,1,2,3].map(i=>'<button data-cb="rub" data-i="'+i+'" class="'+(t.holes.includes(i)?'clean':'')+'" aria-label="Протереть часть '+(i+1)+'" '+(t.holes.includes(i)?'disabled':'')+'></button>').join('')+'</div></div>'+(visible?'<p class="cb-brief">Пыль стёрта. Выбери внизу такой же знак.</p><div class="cb-choices">'+t.order.map(i=>tokenBtn(i,signs[s.options[i]],'cb-sym','aria-label="'+({'star':'Звезда','moon':'Полумесяц','tulip':'Тюльпан','diamond':'Ромб','drop':'Клевер'}[s.options[i]])+'"')).join('')+'</div>':'<p class="cb-brief">Коснись всех четырёх серых участков или проведи по ним пальцем.</p>');
+        return '<div class="cb-imprint" aria-label="Восковой оттиск"><span class="cb-sign">'+seal(s.mark,88)+'</span><div class="cb-dust">'+[0,1,2,3].map(i=>'<button data-cb="rub" data-i="'+i+'" class="'+(t.holes.includes(i)?'clean':'')+'" aria-label="Протереть часть '+(i+1)+'" '+(t.holes.includes(i)?'disabled':'')+'></button>').join('')+'</div></div>'+(visible?'<p class="cb-brief">Пыль стёрта. Выбери внизу такой же знак.</p><div class="cb-choices">'+t.order.map(i=>tokenBtn(i,seal(s.options[i],44),'cb-sym','aria-label="'+({'star':'Звезда','moon':'Полумесяц','tulip':'Тюльпан','diamond':'Ромб','drop':'Клевер'}[s.options[i]])+'"')).join('')+'</div>':'<p class="cb-brief">Коснись всех четырёх серых участков или проведи по ним пальцем.</p>');
       }
       if(s.type==='dial')return '<div class="cb-dials">'+s.rings.map(([label,choices],i)=>'<button data-cb="spin" data-i="'+i+'" class="cb-dial" aria-label="'+esc(label)+', '+esc(choices[t.rot[i]])+'"><b style="--angle:'+((t.rot[i]/choices.length)*360-135)+'deg"><i></i></b><em>'+esc(choices[t.rot[i]])+'</em><small>'+esc(label)+'</small></button>').join('')+'</div><button class="btn" data-cb="check">Совместить</button>';
       return '<div class="cb-wires">'+[false,true].map(right=>'<div>'+ (right?t.order:s.left.map((_,i)=>i)).map(i=>'<button class="cb-socket '+(t.selected===i&&!right?'selected ':'')+(t.matched.includes(i)?'inked':'')+'" data-cb="'+(right?'jack':'lead')+'" data-i="'+i+'" '+(t.matched.includes(i)?'disabled':'')+'>'+(!right?'<i></i>':'')+esc((right?s.right:s.left)[i])+(right?'<i></i>':'')+'</button>').join('')+'</div>').join('')+'</div>';
