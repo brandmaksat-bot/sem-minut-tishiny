@@ -149,6 +149,7 @@ window.Campaign = (() => {
   }
 
   function destroy() {
+    port().hush?.();
     if (!run) return;
     saveLocation();persist();
     run.input.abort();clearTimeout(run.cardTimer);
@@ -496,7 +497,8 @@ window.Campaign = (() => {
         '<p class="cp-line"><span class="cp-reader">'+esc(line)+'</span><span class="cp-print" aria-hidden="true">'+esc(line)+'</span></p>'+
         options+extra+'</div>'+(controls?'<div class="cp-dialog-controls">'+controls+'</div>':'')+'</div>';
       startText(query('.cp-print'));
-    } else page.replaceChildren();
+      if(run.spoken!==line){run.spoken=line;port().speak?.(line);}
+    } else {page.replaceChildren();run.spoken=null;}
     renderMarkers();objective();
     if(!canInspect())query('.cp-touch').hidden=true;
     chapterCard();

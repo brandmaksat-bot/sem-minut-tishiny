@@ -38,6 +38,7 @@ window.Prologue=(()=>{
       next.innerHTML='<span>'+label+'</span>'+P.icon('right',17);next.setAttribute('aria-label',label);
       P.save.filmVersion=4;P.save.filmPage=page;P.persist();root.dataset.page=String(page);
       print(P.save.settings.instant||P.save.settings.reduced?pages[page].length:1);
+      P.speak?.(pages[page]);
     }
     function forward(){
       if(dead||paused)return;
@@ -82,7 +83,7 @@ window.Prologue=(()=>{
     next.addEventListener('click',forward);prev.addEventListener('click',backward);document.addEventListener('keydown',key);
     resize();openPage(page);frame=requestAnimationFrame(loop);window.Score?.fx('page');
     return {pause,destroy(){
-      if(dead)return;dead=true;cancelAnimationFrame(frame);observer.disconnect();
+      if(dead)return;dead=true;P.hush?.();cancelAnimationFrame(frame);observer.disconnect();
       next.removeEventListener('click',forward);prev.removeEventListener('click',backward);document.removeEventListener('keydown',key);host.replaceChildren();
     }};
   }

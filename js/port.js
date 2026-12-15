@@ -89,7 +89,7 @@
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(Number(n))?Number(n):lo));
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const initial=()=>({version:1,savedAt:0,started:false,finished:false,prologueSeen:false,filmVersion:4,filmPage:0,chapter:0,phase:'arrival',step:0,clues:[],choices:[],course:0,queue:[],round:0,known:{},evidence:[],objects:{},
-    settings:{sound:true,volume:.85,voice:1,music:.35,effects:.76,pace:'normal',instant:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,large:false}});
+    settings:{sound:true,dialogs:true,volume:.85,voice:1,music:.35,effects:.76,pace:'normal',instant:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,large:false}});
   function localCopy(){
     let raw=localStorage.getItem(key);
     // A save made in Telegram before per-account keys existed moves to the first account that opens the game.
@@ -215,7 +215,28 @@
     clearTimeout(noteTimer);noteTimer=setTimeout(()=>node.classList.remove('on'),3300);
   }
   const audible=()=>save.settings.sound&&save.settings.volume>0&&save.settings.voice>0;
+  // Dialogue lines are voiced from assets/audio/lines; the «Озвучка диалогов» switch turns them off.
+  const talk=new Audio();talk.preload='auto';
+  let talking=false;
+  const lineKey=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[^0-9a-zа-я]/g,'');
+  function hush(){
+    talk.pause();
+    if(talking){talking=false;window.Score?.duck(false);}
+  }
+  function speak(text){
+    hush();
+    const s=save.settings,code=window.VOICE_LINES?.[lineKey(text)];
+    if(!code||!s.dialogs||!s.sound||s.volume<=0||document.hidden||hostInactive)return false;
+    talk.src='assets/audio/lines/'+encodeURIComponent(code)+'.m4a';
+    talk.volume=Math.min(1,s.volume);
+    talking=true;window.Score?.duck(true);
+    const done=()=>{if(talking){talking=false;window.Score?.duck(false);}};
+    talk.onended=done;talk.onerror=done;
+    try{talk.play()?.catch(done);}catch{done();}
+    return true;
+  }
   function stopAudio(){
+    hush();
     if(voiceSession)voiceSession(false);
     media.pause();if(loud)loud.el.pause();
   }
@@ -341,14 +362,14 @@
   }
   function settings(){
     const s=save.settings;
-    const body='<div class="menu-levels">'+toggle('sound','Звук',s.sound)+range('voice','Звучание букв')+range('music','Музыка')+range('effects','Эффекты')+'</div><div class="menu-options">'+toggle('pace','Спокойная скорость',s.pace==='calm')+toggle('instant','Реплики целиком',s.instant)+toggle('reduced','Мягкое движение',s.reduced)+toggle('large','Крупный текст',s.large)+'</div><div class="menu-actions"><button class="btn" data-ui="close">'+(view==='home'?'К обложке':'Продолжить')+' '+icon('right',16)+'</button>'+(view!=='home'?'<button class="ink-link" data-ui="exit">В главное меню</button>':'')+(save.prologueSeen?'<button class="ink-link" data-ui="replay">Посмотреть пролог</button>':'')+(save.started?'<button class="ink-link faint" data-ui="restart">Начать заново</button>':'')+'</div>';
+    const body='<div class="menu-levels">'+toggle('sound','Звук',s.sound)+range('voice','Звучание букв')+range('music','Музыка')+range('effects','Эффекты')+'</div><div class="menu-options">'+toggle('dialogs','Озвучка диалогов',s.dialogs!==false)+toggle('pace','Спокойная скорость',s.pace==='calm')+toggle('instant','Реплики целиком',s.instant)+toggle('reduced','Мягкое движение',s.reduced)+toggle('large','Крупный текст',s.large)+'</div><div class="menu-actions"><button class="btn" data-ui="close">'+(view==='home'?'К обложке':'Продолжить')+' '+icon('right',16)+'</button>'+(view!=='home'?'<button class="ink-link" data-ui="exit">В главное меню</button>':'')+(save.prologueSeen?'<button class="ink-link" data-ui="replay">Посмотреть пролог</button>':'')+(save.started?'<button class="ink-link faint" data-ui="restart">Начать заново</button>':'')+'</div>';
     showOverlay('Меню',body);
   }
   function back(){
     if(!overlay.hidden){closeModal();return;}
     if(view!=='home')settings();
   }
-  window.Port={save,persist,study:i=>mark(i),hit:i=>mark(i,'hits'),miss:i=>mark(i,'misses'),audio,stopAudio,icon,hud,bookArt,haptic,go,menu:settings,exitToHome:()=>go('home'),note,closeModal,
+  window.Port={save,persist,speak,hush,study:i=>mark(i),hit:i=>mark(i,'hits'),miss:i=>mark(i,'misses'),audio,stopAudio,icon,hud,bookArt,haptic,go,menu:settings,exitToHome:()=>go('home'),note,closeModal,
     modal:({title,body,close})=>showOverlay(title,body,'detail',close),setTitle:s=>{document.title=s+' · Орбитальная Казань';},
     enableLetters(){
       const s=save.settings;s.sound=true;if(s.volume<=0)s.volume=.85;if(s.voice<=0)s.voice=1;
@@ -362,6 +383,7 @@
       if(id==='pace')s.pace=s.pace==='calm'?'normal':'calm';
       else s[id]=!s[id];
       if(id==='sound'&&s.sound&&s.volume===0)s.volume=.85;
+      if((id==='dialogs'||id==='sound')&&!s[id])hush();
       sync();persist();b.setAttribute('aria-checked',String(s[id]===true||s[id]==='calm'));return;
     }
     switch(b.dataset.ui){
