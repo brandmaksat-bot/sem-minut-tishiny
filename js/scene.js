@@ -282,21 +282,27 @@ window.StageScene = (() => {
     }
     a.reach=Math.max(0,a.reach-dt*2.7);
     if(a.delay>0) {a.delay-=dt;return;}
-    if(!a.step && !planStep(a)) {
-      if(a.idleDir) a.dir=a.idleDir;
-      const done=a.finish;
-      a.finish=null;
-      if(done) done();
-      return;
-    }
-    const s=a.step, f=a.feet[s.foot]; s.t=Math.min(1,s.t+dt/s.duration);
-    const t=s.t, swing=Math.sin(t*Math.PI);
-    f.x=mix(s.fromX,s.toX,smooth(t));
-    f.lift=s.height*swing;
-    f.pitch=(.245*Math.sin(TAU*t)+.06*swing)*(reduced?.65:1);
-    a.x=mix(s.rootFrom,s.rootTo,s.finishing?1-Math.pow(1-t,1.35):t);
-    if(t>=1) {
+    // The time left over when a step lands goes into the next step in the same frame.
+    // Otherwise the body stood still for one frame at every footfall and the walk jerked.
+    let left=dt;
+    for(let guard=0;guard<4;guard++) {
+      if(!a.step && !planStep(a)) {
+        if(a.idleDir) a.dir=a.idleDir;
+        const done=a.finish;
+        a.finish=null;
+        if(done) done();
+        return;
+      }
+      const s=a.step, f=a.feet[s.foot], use=Math.min(left,(1-s.t)*s.duration);
+      left-=use; s.t=Math.min(1,s.t+use/s.duration);
+      const t=s.t, swing=Math.sin(t*Math.PI);
+      f.x=mix(s.fromX,s.toX,smooth(t));
+      f.lift=s.height*swing;
+      f.pitch=(.245*Math.sin(TAU*t)+.06*swing)*(reduced?.65:1);
+      a.x=mix(s.rootFrom,s.rootTo,s.finishing?1-Math.pow(1-t,1.35):t);
+      if(t<1) return;
       f.x=s.toX; f.lift=0; f.pitch=0; a.x=s.rootTo; a.step=null;
+      if(left<=1e-6) return;
     }
   }
 
@@ -524,7 +530,7 @@ window.StageScene = (() => {
         const step=actor.step;
         updateActor(actor,dt,quiet);
         if(dead||paused)return;
-        if(actor===a && step && !actor.step)onStep?.();
+        if(actor===a && step && actor.step!==step)onStep?.();
       }
       onPosition?.(a.x/W,dt,s.x/W);
       paint();raf=requestAnimationFrame(frame);

@@ -3,7 +3,9 @@
 window.Retention = (() => {
   const DAY = 86400000;
   const intervals = [1, 3, 7, 14, 30];
-  const skills = ['hearSound', 'chooseVoice', 'hearName'];
+  // The game plays only letter names, so a letter is learned once its name is heard and matched both ways.
+  // The former 'hearSound' skill could never be passed and kept the radio check running in circles.
+  const skills = ['chooseVoice', 'hearName'];
   const families = [[1,2,3,24,27],[4,5,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17,18],[19,20],[20,21],[5,6,25]];
   const roles = ['Картограф', 'Часовщик'];
   const handles = ['compass', 'sail', 'key'];
@@ -28,6 +30,11 @@ window.Retention = (() => {
   function entry(i) {
     const e=memory().letters[i] ||= {passes:[],last:0,lapses:0,due:0,spacing:0,day:-1,debt:false,needsRepair:false};
     e.repairs ||= e.needsRepair?['unknown']:[];
+    if(e.passes.includes('hearSound') || e.repairs.includes('hearSound')){
+      e.passes=e.passes.filter(k=>k!=='hearSound');
+      e.repairs=e.repairs.filter(k=>k!=='hearSound');
+      e.needsRepair=e.repairs.length>0;
+    }
     return e;
   }
   function studied(chapter) {
@@ -53,7 +60,7 @@ window.Retention = (() => {
   function observe(i, trial) {
     if(!isLetter(i) || !window.LessonGate.fieldReady(i) || typeof trial?.correct!=='boolean')return false;
     const m=memory(),e=entry(i),separated=spaced(i),time=Date.now();
-    const mode=trial.direction==='reverse'?'chooseVoice':trial.kind==='sound'?'hearSound':'hearName';
+    const mode=trial.direction==='reverse'?'chooseVoice':'hearName';
     const visual=Boolean(trial.visual)||!audible()||!window.LessonGate.fieldVoiced(i);
     const unaided=!visual && !trial.assisted;
     m.history.push({i,t:++m.turn});m.history=m.history.slice(-64);e.last=m.turn;

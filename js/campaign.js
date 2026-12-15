@@ -470,7 +470,6 @@ window.Campaign = (() => {
       const rec=state().returnLesson;
       if(rec.target==='lesson')return 'Открыть пластину';
       if(rec.target==='rehearsal')return 'Продолжить настройку';
-      if(window.LessonGate && !state().postscriptRadio && !window.LessonGate.rehearsed(state().chapter,state().leg,rec.practice))return 'Настроить передатчик';
       return rec.target==='recall'?'Выйти на связь':'Продолжить рейс';
     }
     return ({recoverLetters:'Открыть пластины',learn:'Открыть пластины',secondLesson:'Открыть пластины',depart:'Начать рейс',home:'В главное меню'})[action]||'Дальше';
@@ -704,7 +703,10 @@ window.Campaign = (() => {
         const missing=missingFor(s,rec.target);
         if(missing.length){rec.indices=missing;rec.at=0;rec.practice=[...new Set([...rec.practice,...(window.LessonGate?.practiceFor(s,rec.target)||[])])];setPhase('lesson');return;}
         if(rec.target==='rehearsal'){s.returnLesson=null;setPhase('brief');return;}
-        if(window.LessonGate&&!s.postscriptRadio&&!window.LessonGate.rehearsed(s.chapter,s.leg,rec.practice)){setPhase('rehearsal');return;}
+        // The separate transmitter drill no longer exists: a 'rehearsal' phase turned into the route briefing
+        // and sent the player around the route again. A letter that is not ready is replayed on its plate instead.
+        const unready=window.LessonGate&&!s.postscriptRadio?rec.practice.filter(k=>!window.LessonGate.fieldReady(k)):[];
+        if(unready.length){rec.indices=unready;rec.at=0;setPhase('lesson');return;}
         const target=rec.target;s.returnLesson=null;setPhase(target);return;
       }
       case 'radioReview':s.postscriptRadio=true;setPhase('recall');return;
