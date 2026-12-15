@@ -510,7 +510,7 @@ window.Campaign = (() => {
     if(run.practice||s.phase!=='arrival'||(s.chapterCards ||= {})[s.chapter]||query('.cp-chapter-card'))return;
     const ch=chapter(),card=document.createElement('div');
     card.className='cp-chapter-card';card.dataset.cp='closeCard';card.setAttribute('role','button');card.tabIndex=0;
-    card.innerHTML='<img src="assets/art/chapters/'+(s.chapter+1)+'.jpg" alt="" onerror="this.onerror=null;this.src=\'assets/art/'+ch.art+'.jpg\'">'+
+    card.innerHTML='<img src="assets/art/chapters/'+(s.chapter+1)+'.jpg" alt="" onload="this.parentNode.classList.add(\'has-cover\')" onerror="this.onerror=null;this.onload=null;this.src=\'assets/art/'+ch.art+'.jpg\'">'+
       '<div class="cp-chapter-text"><p class="cp-chapter-no">Глава '+ordinals[s.chapter]+'</p><h2 class="cp-chapter-name">'+esc(ch.title)+'</h2>'+
       '<p class="cp-chapter-tap">Нажмите, чтобы начать</p></div>';
     query('.cp-root').append(card);

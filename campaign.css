@@ -223,3 +223,9 @@
 :root[data-reduced="true"] .ev-badge { animation: none; }
 .ev-new { position: absolute; right: 4px; top: 4px; padding: 1px 6px; border-radius: 4px; font: 700 11px/1.4 system-ui,sans-serif;
   color: #fff; background: #c0392b; }
+/* Готовая обложка главы уже несёт номер и название: показываем её целиком, без своего текста */
+.cp-chapter-card.has-cover { background: #10171f; align-items: flex-end; }
+.cp-chapter-card.has-cover img { object-fit: contain; filter: none; }
+.cp-chapter-card.has-cover::after { background: linear-gradient(180deg,transparent 80%,#10171fcc); }
+.cp-chapter-card.has-cover :is(.cp-chapter-no,.cp-chapter-name) { display: none; }
+.cp-chapter-card.has-cover .cp-chapter-text { padding-bottom: max(3vh,calc(var(--safe-bottom,0px) + 14px)); }
