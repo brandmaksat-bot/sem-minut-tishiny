@@ -1,0 +1,29 @@
+# Бот игры «Семь минут тишины»: кнопка меню «Играть» с мини-приложением и описание бота.
+# Токен бота – секрет репозитория SEMMIN_BOT_TOKEN. Сообщения бот не читает и не отправляет:
+# описание видно до нажатия «Начать», кнопка «Играть» стоит слева от поля ввода у всех пользователей.
+# Bot API: https://core.telegram.org/bots/api (setChatMenuButton, setMyDescription, setMyShortDescription)
+name: bot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bot.yml']
+  workflow_dispatch:
+concurrency: bot
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.SEMMIN_BOT_TOKEN }}
+      APP_URL: https://brandmaksat-bot.github.io/sem-minut-tishiny/
+    steps:
+      - name: Кнопка и описание
+        run: |
+          set -e
+          if [ -z "$TOKEN" ]; then echo "Нет секрета SEMMIN_BOT_TOKEN – добавьте его в Settings → Secrets → Actions"; exit 1; fi
+          API="https://api.telegram.org/bot$TOKEN"
+          call() { curl -sf "$API/$1" -H 'Content-Type: application/json' -d "$2" | jq -e '.ok' > /dev/null || { echo "Ошибка $1"; exit 1; }; }
+          curl -sf "$API/getMe" > /dev/null || { echo "Токен не принят Telegram"; exit 1; }
+          call setChatMenuButton "$(jq -nc --arg u "$APP_URL" '{menu_button:{type:"web_app",text:"Играть",web_app:{url:$u}}}')"
+          call setMyDescription "$(jq -nc --arg d 'Семь минут тишины – детективная игра об Орбитальной Казани, в которой арабские буквы учатся на слух. Нажмите «Играть» слева от поля ввода. Прогресс хранится в вашем аккаунте Telegram и виден на всех ваших устройствах.' '{description:$d}')"
+          call setMyShortDescription "$(jq -nc --arg d 'Детективная игра: арабские буквы на слух. Кнопка «Играть» – слева от поля ввода.' '{short_description:$d}')"
+          echo "Бот: $(curl -sf "$API/getMe" | jq -r '.result.username')"

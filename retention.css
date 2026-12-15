@@ -1,0 +1,32 @@
+.rt-page{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#d7bc91 url('assets/art/letter-page.jpg') center/cover no-repeat;color:#342b25;text-align:center;}
+.rt-content,.rt-complete{width:85%;max-height:calc(100% - 110px);overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.4dvh,22px);padding:6px 0;}
+.rt-question,.rt-complete p{font:500 clamp(20px,5vw,29px)/1.22 var(--serif);max-width:18ch;text-wrap:balance;}
+.rt-seal{height:clamp(110px,22dvh,187px);display:grid;place-items:center;min-width:120px;}
+.rt-seal bdi{font:500 clamp(82px,16dvh,140px)/1 var(--arabic);color:#40301e;}
+.rt-controls{display:flex;flex-direction:column;align-items:center;gap:14px;}
+.rt-glyphs,.rt-voices{display:flex;justify-content:center;gap:clamp(9px,3vw,16px);}
+.rt-glyphs button,.rt-cylinder,.rt-listen{background:linear-gradient(#f7dfb538,#b4864a25),url('assets/art/parchment.jpg') center/cover;color:#3c2c1b;border:3px double #84623e;border-radius:4px;box-shadow:0 3px 0 #896d4a;display:grid;place-items:center;}
+.rt-glyphs button{min-width:clamp(54px,16vw,80px);height:clamp(60px,10dvh,85px);font:500 42px/1 var(--arabic);}
+.rt-cylinder{width:clamp(54px,15vw,72px);height:58px;gap:3px;align-content:center;}
+.rt-cylinder.is-set{background:#465b54;color:#fff0d4;}
+.rt-listen{width:100px;height:100px;border-radius:50%;color:#674d30;}
+.rt-link{border:0;border-bottom:1px solid #84623e;background:none;color:#61452e;font:500 16px var(--serif);padding:4px 8px;min-height:44px;}
+.rt-page .btn{min-height:46px;}
+@media(max-height:520px){.rt-content,.rt-complete{gap:4px;max-height:calc(100% - 64px);}.rt-seal{height:72px;}.rt-seal bdi{font-size:62px;}.rt-listen{width:62px;height:62px;}.rt-glyphs button{height:48px;}}
+.rt-repeat-seal,.rt-covered{border:0;background:transparent;color:#81613a;}
+.rt-repeat-seal{cursor:pointer;}
+.rt-covered{height:clamp(72px,14dvh,108px);display:grid;place-items:center;}
+.rt-link svg{vertical-align:middle;margin-right:3px;}
+.rt-controls [hidden]{display:none;}
+.rt-content button:disabled{opacity:.55;cursor:default;}
+.rt-glyphs button:disabled{opacity:.75;}
+.rt-cylinder.is-playing,.rt-listen.is-playing,.rt-repeat-seal.is-playing{animation:relay-ring .7s ease-in-out infinite alternate;}
+@keyframes relay-ring{to{box-shadow:0 0 0 3px #ac895c80,0 0 18px #986d3880;}}
+html[data-reduced="true"] .rt-content button{animation:none;}
+.rt-cylinder{position:relative;background:linear-gradient(145deg,#d9bc86aa,#87693e80 54%,#b9935b9e),url('assets/art/wood.jpg') center/180px;color:#271c11;border-color:#785c35;box-shadow:inset 0 0 0 1px #e6c992,0 3px 0 #79603e;}
+.rt-cylinder::before,.rt-cylinder::after{content:'';position:absolute;top:5px;width:3px;height:3px;border-radius:50%;background:#745732;box-shadow:0 1px #e4c793;}
+.rt-cylinder::before{left:5px;}.rt-cylinder::after{right:5px;}
+.rt-cylinder.was-heard::after{background:#ffdfa2;box-shadow:0 0 0 1px #765b34;}
+.rt-cylinder.is-set{background:linear-gradient(145deg,#5f7161ed,#324a43e6),url('assets/art/wood.jpg') center/180px;color:#fff0d4;}
+.rt-content,.rt-complete{justify-content:safe center;}
+html[data-large="true"] .rt-question,html[data-large="true"] .rt-complete p{font-size:clamp(24px,6vw,33px);}

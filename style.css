@@ -1,0 +1,112 @@
+:root{
+  --serif:'Spectral',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,sans-serif;--arabic:'Noto Naskh Arabic','Geeza Pro',serif;
+  --ink:#352e25;--cream:#fae3b4;--brass:#cea66a;--wood:#402f25;
+  --safe-top:max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px),var(--tg-content-safe-area-inset-top,0px));
+  --safe-bottom:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px));
+  --safe-left:max(env(safe-area-inset-left,0px),var(--tg-safe-area-inset-left,0px),var(--tg-content-safe-area-inset-left,0px));
+  --safe-right:max(env(safe-area-inset-right,0px),var(--tg-safe-area-inset-right,0px),var(--tg-content-safe-area-inset-right,0px));
+  --hud-top:max(10px,var(--safe-top));color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{width:100%;height:100%;padding:0;margin:0;overscroll-behavior:none;}
+body{display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#202c2f 0%,#111b1f 45%,#0b1114 100%);color:var(--cream);font:500 17px/1.35 var(--serif);-webkit-text-size-adjust:100%;}
+h1,h2,h3,p{margin:0;}
+button,input{font:inherit;}
+button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+button:disabled{cursor:default;}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffdc7e;outline-offset:3px;}
+button>svg{flex-shrink:0;pointer-events:none;}
+img,canvas{display:block;}
+[hidden]{display:none!important;}
+.game-frame{
+  position:relative;isolation:isolate;width:min(100vw,500px);height:min(100vh,920px);height:min(100dvh,var(--tg-viewport-stable-height,100dvh),920px);
+  overflow:hidden;background:#19262b;box-shadow:0 12px 70px #03060786,0 0 0 1px #8b785740;
+}
+#main,.return-field{position:absolute;inset:0;overflow:hidden;isolation:isolate;outline:none;}
+@media (max-width:600px) and (orientation:portrait){.game-frame{width:100vw;height:100vh;height:min(100dvh,var(--tg-viewport-stable-height,100dvh));box-shadow:none;}}
+@media (orientation:landscape) and (max-height:620px){.game-frame{width:min(100vw,max(330px,71dvh));}}
+.btn,.hud-button,.menu-close,.book-settings{
+  color:#ffe3a3;border:1px solid #48341d;border-radius:4px;
+  background:linear-gradient(165deg,#92754b7a 0%,#44352661 45%,#23181ab3),#4a3929 url('assets/art/wood.jpg') center/210px;
+  box-shadow:inset 0 0 0 1px #dab97a,inset 0 0 0 3px #58442f,inset 0 0 0 4px #a38158a8,0 3px 4px #15171550;
+  text-shadow:0 1px 2px #19140c;
+}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:8px 22px;min-height:46px;font:500 18px/1.15 var(--serif);}
+.btn:active,.hud-button:active,.book-settings:active,.book-start:active{filter:brightness(.91);}
+.btn:disabled{opacity:.55;}
+.stage-hud{position:absolute;z-index:10;inset:var(--hud-top) max(10px,var(--safe-right)) auto max(10px,var(--safe-left));display:flex;justify-content:space-between;pointer-events:none;}
+.hud-button,.menu-close,.book-settings{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;pointer-events:auto;}
+.hud-button{gap:6px;padding:7px 12px;font:500 15px/1 var(--serif);}
+.note{position:absolute;z-index:22;left:8%;right:8%;bottom:max(15%,var(--safe-bottom));margin:auto;width:fit-content;padding:8px 14px;pointer-events:none;opacity:0;color:#ffedc7;background:#302d26f2;box-shadow:0 0 0 1px #b58f5e;font:500 15px/1.25 var(--serif);text-align:center;transition:opacity .15s;}
+.note.on{opacity:1;}
+/* A complete, properly proportioned physical book sits inside the portrait scene. */
+.game-frame{container-type:inline-size;}
+.book-cover,.film-binding{position:absolute;inset:0;isolation:isolate;container-type:size;}
+.book-cover,.film-binding::before{background:#332821 url('assets/art/mapmakers-desk.jpg') center/cover no-repeat;}
+.book-volume{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96cqw,63cqh);aspect-ratio:2/3;perspective:1600px;}
+.book-boards{position:absolute;inset:0;isolation:isolate;border-radius:1.6%;box-shadow:4px 12px 19px #160f0cbd,0 1px 5px #130e09;container-type:inline-size;}
+.case-cover-art{position:absolute;top:0;left:0;width:100%;height:auto;}
+.book-lettering{position:absolute;left:11%;right:9%;top:13.1%;text-align:center;pointer-events:none;color:#f7d99d;}
+.book-series{font:500 clamp(9px,3.2cqw,15px)/1.1 var(--serif);text-transform:uppercase;letter-spacing:.14em;color:#ecd09a;text-shadow:0 1px 1px #172122;}
+.book-lettering h1{margin:.5% auto 0;width:88%;}
+.book-foil{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 1px 1px #1a1b13);}
+.readable-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.book-latch{position:absolute;left:17%;right:15%;bottom:11%;height:6.1%;min-height:47px;max-height:60px;display:grid;place-items:stretch;}
+.book-start{position:relative;display:flex;align-items:center;justify-content:center;gap:13px;width:100%;color:#30251a;font:600 clamp(21px,5.6cqw,28px)/1.05 var(--serif);
+  border:1px solid #271d15;border-radius:5px 13px 5px 13px;background:linear-gradient(165deg,#f3d9a4 0%,#d1af73 27%,#b58e50 52%,#dab87c 82%,#c09b5f);text-shadow:0 1px #f4ddb3;
+  box-shadow:0 0 0 1px #c0995c,inset 0 0 0 2px #e4c487,inset 0 0 0 3px #705633,inset 0 0 9px 5px #a07a4a8f,0 4px 5px #101512d9;}
+.book-start::before,.book-start::after{content:'';position:absolute;top:50%;width:4px;height:4px;box-shadow:0 -1px #58452c,0 1px #f2da9c;background:#94733f;border-radius:50%;}
+.book-start::before{left:10px;}.book-start::after{right:10px;}
+.book-settings{position:absolute;right:max(12px,var(--safe-right));top:max(12px,var(--safe-top));border-radius:50%;color:#eacb87;min-height:44px;min-width:44px;}
+@media(max-height:560px){.book-latch{bottom:11%;min-height:41px;}}
+#overlay{position:absolute;z-index:19;inset:0;display:grid;place-items:center;padding:max(12px,var(--safe-top)) max(12px,var(--safe-right)) max(12px,var(--safe-bottom)) max(12px,var(--safe-left));background:#0b141bd9;backdrop-filter:blur(3px);}
+#modal-content{position:relative;width:min(92%,370px);max-height:100%;overflow:auto;overscroll-behavior:contain;color:#392b1b;background:#dfc59c url('assets/art/parchment.jpg') center/cover;
+  border:5px double #84623e;box-shadow:0 0 0 1px #251d17,0 9px 22px #080c0f9c;scrollbar-width:thin;}
+.menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px 8px;border-bottom:1px solid #91754b77;}
+.menu-head h2{font:500 clamp(26px,7cqw,32px)/1.13 var(--serif);}
+.menu-close{min-width:44px;min-height:44px;border-radius:50%;}
+.menu-body{padding:10px 17px 17px;}
+.menu-body p{line-height:1.4;margin:4px 0 14px;}
+.menu-levels{border-bottom:1px solid #93774d8c;padding-bottom:8px;margin-bottom:7px;}
+.volume-row,.menu-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:41px;color:#3b2e20;background:none;text-align:left;padding:2px 0;font:500 clamp(15px,4cqw,18px)/1.2 var(--serif);}
+.volume-row input{width:50%;accent-color:#795636;min-height:36px;margin:0;cursor:pointer;}
+.menu-toggle{min-height:44px;}
+.menu-toggle i{position:relative;width:35px;height:16px;border:1px solid #886d47;border-radius:9px;background:#a8916f88;}
+.menu-toggle i:before{content:'';position:absolute;left:1px;top:-3px;width:19px;height:19px;border-radius:50%;background:#c9b187;border:3px double #705638;box-shadow:0 1px 2px #695943;}
+.menu-toggle[aria-checked=true] i{background:#626e58;}
+.menu-toggle[aria-checked=true] i:before{left:15px;background:#e1c581;}
+.menu-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:12px;}
+.ink-link{min-height:43px;background:none;color:#493b28;text-decoration:underline;text-underline-offset:3px;font:500 16px var(--serif);}
+.ink-link.faint{font-size:14px;}
+#modal-content :focus-visible,.rt-page :focus-visible,.cb-page :focus-visible{outline-color:#326677;}
+:root[data-large=true] .menu-body{font-size:20px;}
+:root[data-reduced=true] *, :root[data-reduced=true] *::before,:root[data-reduced=true] *::after{scroll-behavior:auto!important;}
+.film,.film-world,.film-quay,.film-water,.film-binding,.film-blackout,.film-from-black{position:absolute;inset:0;width:100%;height:100%;}
+.film{isolation:isolate;overflow:hidden;background:#101b22;perspective:1500px;}
+.film-world{overflow:hidden;}
+.film-plate{position:absolute;}
+.film-quay{object-fit:contain;}
+.film-world:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#0d151aa1,transparent 28%);}
+.film-water{pointer-events:none;}
+.film-blackout{background:#071017;opacity:0;}
+.film-light{position:absolute;left:72.7%;top:19.2%;width:30%;height:20%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(ellipse,#ffdc80aa, #edb04d3b 12%,#ffc26a12 38%,transparent 69%);mix-blend-mode:screen;}
+.film-binding{pointer-events:none;z-index:4;}
+.film-binding::before{content:'';position:absolute;inset:0;animation:clear-desk 1.65s ease both;}
+.film-binding .book-boards{transform-origin:3% center;backface-visibility:hidden;animation:open-book 1.55s cubic-bezier(.36,.02,.28,1) .18s both;}
+@keyframes open-book{0%,12%{transform:rotateY(0)}100%{transform:rotateY(-106deg);visibility:hidden;}}
+@keyframes clear-desk{0%,22%{opacity:1}100%{opacity:0;visibility:hidden;}}
+.film-from-black{z-index:6;pointer-events:none;background:#05080a;animation:ink-fade .54s ease-in both;}
+@keyframes ink-fade{0%,20%{opacity:1}100%{opacity:0;visibility:hidden;}}
+.film .stage-hud{z-index:7;}
+.film-words{position:absolute;z-index:2;bottom:max(9.3%,calc(var(--safe-bottom) + 52px));left:6%;right:6%;padding:13px 15px;min-height:77px;border:3px double #b49461;color:#f8e6bf;
+  background:linear-gradient(135deg,#16282bec,#1c2928ef);box-shadow:0 3px 7px #0e191983;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;}
+.film-type{font:500 clamp(16px,4.65cqw,22px)/1.32 var(--serif);text-wrap:pretty;}
+.film-transcript{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);}
+.film-words{bottom:max(4%,var(--safe-bottom));display:block;text-align:left;}
+.film-type{min-height:2.7em;}
+.film-turns{display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:14px;}
+.film-next,.film-prev{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:3px double #cda56b;color:#f5dc9a;background:#453929 url('assets/art/wood.jpg') center/190px;border-radius:4px;padding:4px 11px;font:500 17px var(--serif);}
+.film-next{margin-left:auto;}
+.film-paused *, .film-paused *:before,.film-paused *:after{animation-play-state:paused!important;}
+:root[data-reduced=true] .film-binding .book-boards,:root[data-reduced=true] .film-binding::before{animation:ink-fade .55s linear both;}
+:root[data-large=true] .film-type{font-size:clamp(20px,5.5cqw,26px);}

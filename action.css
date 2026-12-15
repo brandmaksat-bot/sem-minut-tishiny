@@ -1,0 +1,64 @@
+.fd-shell {
+  position:relative; isolation:isolate; display:block; width:100%; height:100%; min-height:0; overflow:hidden;
+  color:#382918; background:#243c44; font-family:Inter,sans-serif; text-align:center;
+  --fd-paper:#eed1a1; --fd-bronze:#c3a16a; --fd-dark:#463323;
+}
+.fd-shell *, .fd-shell *::before, .fd-shell *::after {box-sizing:border-box;}
+.fd-shell button {font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+.fd-shell [hidden]{display:none!important;}
+.fd-shell button:focus-visible, .fd-scene:focus-visible {outline:2px solid #fff4bf;outline-offset:-3px;}
+.fd-scene,.fd-buoys,.fd-scene canvas,.fd-mask,.fd-pad{position:absolute;inset:0;}
+.fd-scene{overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate;}
+.fd-scene canvas {display:block;width:100%;height:100%;pointer-events:none;}
+.fd-buoys,.fd-pad{pointer-events:none;}
+.fd-scene::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 24px #241e2121;}
+.fd-shell .fd-target {--diameter:45px;position:absolute;top:0;left:0;display:grid;place-items:center;width:var(--diameter);height:var(--diameter);padding:0;margin:0;border:0;border-radius:50%;background:none;pointer-events:auto;touch-action:none;will-change:transform;color:#fff4d2;}
+.fd-target bdi{font:500 calc(var(--diameter)*.74)/1 'Noto Naskh Arabic','Geeza Pro',serif;color:#fff4d2;pointer-events:none;text-shadow:0 1px 2px #172929;margin-top:1%;}
+.fd-target:focus-visible,.fd-target[data-selected]{outline:1.6px dashed #ffedac;outline-offset:3px;}
+.fd-shell .fd-cue{
+  position:absolute;z-index:4;left:50%;top:max(clamp(59px,7.8%,82px), calc(var(--safe-top,0px) + 52px));transform:translateX(-50%);
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;max-width:calc(100% - 34px);
+  padding:6px 17px;border:1px solid #88633b;border-radius:3px;color:#392d20;
+  background:#e9cca0 url('assets/art/parchment.jpg') center/210px;box-shadow:0 2px 6px #241a1854,inset 0 0 0 2px #caa775,inset 0 0 0 3px #8e6d4536;
+  font:500 clamp(15px,3.8vw,20px)/1.13 Spectral,Georgia,serif;letter-spacing:0;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.fd-cue:active,.fd-resume:active{filter:brightness(.91);}
+.fd-speaker{position:relative;display:grid;place-items:center;flex:none;width:29px;height:29px;border:1px solid #977244;border-radius:50%;background:#c9a675;color:#3e3022;}
+.fd-speaker i{position:absolute;right:-3px;bottom:-2px;display:grid;place-items:center;width:13px;height:13px;border-radius:50%;background:#59402a;color:#fff0c1;}
+.fd-cue[data-listening=true] .fd-speaker{box-shadow:0 0 0 2px #eacb87;}
+.fd-sample{margin-inline:2px;min-width:16px;color:#673e21;font:500 32px/.94 'Noto Naskh Arabic','Geeza Pro',serif;}
+.fd-pad{z-index:4;}
+.fd-shell .fd-arrow {
+  position:absolute;bottom:max(15px,var(--safe-bottom,0px));display:grid;place-items:center;width:clamp(56px,16%,74px);height:clamp(55px,9%,72px);pointer-events:auto;touch-action:none;user-select:none;
+  border:1px solid #493721;border-radius:50%;padding:0;color:#ffdd94;
+  background:linear-gradient(145deg,#b3955c88,#47362746 37%,#241d17b0), #4d3d2c url('assets/art/wood.jpg') center/150%;
+  box-shadow:inset 0 0 0 2px #e1bd7c,inset 0 0 0 4px #654c31,inset 0 0 0 5px #cba66a,inset 0 0 12px #160e0ca6,0 2px 5px #1e191a92;
+}
+.fd-arrow svg{filter:drop-shadow(0 1px .4px #24180c);width:53%;height:53%;stroke-width:2.05;}
+.fd-arrow[data-left]{left:clamp(12px,4.4%,23px);}
+.fd-arrow[data-right]{right:clamp(12px,4.4%,23px);}
+.fd-arrow[data-held],.fd-arrow:active{filter:brightness(1.25);transform:translateY(1px);}
+.fd-mask {z-index:6;display:grid;place-items:center;padding:11px;background:#1d252823;}
+.fd-dialog {display:grid;justify-items:center;gap:8px;max-width:98%;padding:13px 22px 15px;border:1px solid #916c42;border-radius:4px;background:#edd3a9 url('assets/art/parchment.jpg') center/260px;box-shadow:0 3px 14px #20150f80,inset 0 0 0 3px #d0ac78,inset 0 0 0 4px #8c684849;}
+.fd-shell .fd-reminder,.fd-shell .fd-resume,.fd-shell .fd-pace{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;}
+.fd-shell .fd-reminder{color:#51351f;background:none;border:0;padding:0 12px;}
+.fd-reminder bdi{font:500 48px/1.05 'Noto Naskh Arabic','Geeza Pro',serif;}
+.fd-reason:empty{display:none;}
+.fd-reason{font:500 19px/1.2 Spectral,Georgia,serif;}
+.fd-shell .fd-resume{padding:7px 16px;border:1px solid #8a6743;border-radius:3px;background:#503b26 url('assets/art/wood.jpg') center/150px;color:#ffe1a3;font-size:13px;}
+.fd-shell .fd-pace{padding:3px 9px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;font-size:12px;}
+.fd-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@media (max-height:440px){.fd-shell .fd-cue{top:8px;max-width:48%;min-height:40px;padding:4px 8px;gap:5px;font-size:14px;white-space:normal;}.fd-shell .fd-arrow{bottom:8px;width:50px;height:50px;}.fd-sample{font-size:25px;}}
+/* Call-sign console shown before the first pass of a flight or a drive. */
+.fd-console{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:14px;background:#141c1f8c;}
+.fd-console[hidden]{display:none!important;}
+.fd-console-card{display:grid;justify-items:center;gap:10px;width:min(100%,330px);padding:16px 18px 14px;border:1px solid #916c42;border-radius:6px;background:#edd3a9 url('assets/art/parchment.jpg') center/260px;box-shadow:0 4px 18px #0d0a0899,inset 0 0 0 3px #d0ac78,inset 0 0 0 4px #8c684849;font-family:Spectral,Georgia,serif;color:#3a2a19;}
+.fd-console-title{margin:0;font:600 13px/1 Spectral,Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:#7a5b37;}
+.fd-console-text{margin:0;font:500 18px/1.25 Spectral,Georgia,serif;text-wrap:balance;}
+.fd-console-sign bdi{font:500 64px/1.1 'Noto Naskh Arabic','Geeza Pro',serif;color:#4a2f1a;}
+.fd-shell .fd-console-listen,.fd-shell .fd-console-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:7px 16px;border:1px solid #8a6743;border-radius:3px;background:#503b26 url('assets/art/wood.jpg') center/150px;color:#ffe1a3;font:500 16px/1 Spectral,Georgia,serif;}
+.fd-shell .fd-console-listen.is-playing{box-shadow:0 0 0 3px #eacb87;}
+.fd-console-keys{display:flex;gap:10px;justify-content:center;}
+.fd-shell .fd-console-keys button{display:grid;place-items:center;width:64px;height:66px;border:3px double #836542;border-radius:6px;background:#f4e3c3;color:#2c2014;box-shadow:0 2px 2px #684a2c6e;}
+.fd-console-keys bdi{font:500 40px/1 'Noto Naskh Arabic','Geeza Pro',serif;}
+.fd-console-note{margin:0;min-height:1.1em;font:500 14px/1.25 Spectral,Georgia,serif;color:#8a3d22;}
