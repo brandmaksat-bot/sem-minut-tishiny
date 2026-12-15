@@ -11,3 +11,5 @@
 AmalKit обрезал исходные записи и подготовил версии MP3. Игра использует эти версии без дополнительного изменения звука. Файлы с окончанием `-name.mp3` содержат названия, с окончанием `-sound.mp3` — образцы произношения. [Страница с аудио](https://amalkit.com/arabic-alphabet)
 
 Все 56 файлов MP3 первоначальной версии распространяются на условиях [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Реплики персонажей и рассказчика (assets/audio/lines, 157 файлов, 15.12.2026): клон голоса автора игры, модель ESpeech-TTS-1 RL-V2 (F5-TTS) с ударениями RUAccent; образцы голоса очищены Resemble Enhance.
