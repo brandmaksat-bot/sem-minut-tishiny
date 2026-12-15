@@ -248,7 +248,7 @@ window.Campaign = (() => {
     const task=['field','lesson','recall','rehearsal'].includes(type);
     const leave=task?'<button type="button" class="hud-button game-exit" data-cp="leaveTask">'+port().icon('exit',16)+'<span>Выйти из задания</span></button>':
       '<button type="button" class="hud-button game-exit" data-ui="exit">'+port().icon('exit',16)+'<span>Выход</span></button>';
-    const notes=run.practice?'':'<button type="button" class="hud-button game-notes" data-cp="notes">'+port().icon('journal',16)+'<span>Улики</span></button>';
+    const notes=run.practice?'':'<button type="button" class="hud-button game-notes" data-cp="notes">'+port().icon('journal',16)+'<span>Улики</span><b class="ev-badge" hidden></b></button>';
     return '<div class="cp-hud">'+leave+notes+
       '<button type="button" class="hud-button game-menu" data-ui="menu">'+port().icon('menu',15)+'<span>Меню</span></button></div>';
   }
@@ -700,6 +700,7 @@ window.Campaign = (() => {
     makeShell(type);
     const sound=p==='action'?routeMode():['lesson','recall','rehearsal'].includes(p)?'lesson':p==='ending'?'ending':'story';
     if(run.score!==sound){run.score=sound;window.Score?.setScene?.(sound);}
+    notesBadge();
     if(type==='field')mountField();
     else if(type==='recall')mountRecall();
     else if(type==='rehearsal')mountRehearsal();
@@ -781,8 +782,8 @@ window.Campaign = (() => {
       let n=c.clues.findIndex(cl=>cl[0]===e.title),branch=0;
       if(n<0){branch=Math.max(0,c.paths.findIndex(p=>p[2]===e.title));n=2;}
       const code=(e.chapter+1)+'-'+(n<2?n+1:'3'+'ab'[branch]);
-      return {...e,code,fallback:window.Casebook?.art?.(e.chapter,n,branch)||'assets/art/parchment.jpg'};
-    }).sort((a,b)=>b.chapter-a.chapter);
+      return {...e,code,fresh:false,order:0,fallback:window.Casebook?.art?.(e.chapter,n,branch)||'assets/art/parchment.jpg'};
+    }).map((e,i,all)=>({...e,order:i,fresh:i>=all.length-(run?.freshNotes||0)})).sort((a,b)=>b.chapter-a.chapter||b.order-a.order);
   }
   function notesGrid(){
     const s=state(),ch=chapter(),cards=clueCards();
@@ -791,7 +792,7 @@ window.Campaign = (() => {
     if(!cards.length)body+='<p class="ev-empty">Улик пока нет. Осматривай места, отмеченные знаком ✧.</p>';
     else body+='<div class="ev-grid">'+cards.map((e,i)=>'<button type="button" class="ev-cell" data-ev="open" data-n="'+i+'" aria-label="'+esc(e.title)+'">'+
       '<img src="assets/art/clues/'+e.code+'.jpg" data-fallback="'+esc(e.fallback)+'" alt="" loading="lazy" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\';}">'+
-      '<span class="ev-tag">Гл. '+(e.chapter+1)+'</span></button>').join('')+'</div>';
+      '<span class="ev-tag">Гл. '+(e.chapter+1)+'</span>'+(e.fresh?'<span class="ev-new">Новая</span>':'')+'</button>').join('')+'</div>';
     return body+'</div>';
   }
   function noteCard(i){
@@ -800,8 +801,22 @@ window.Campaign = (() => {
       '<h3 class="ev-title">'+esc(e.title)+'</h3><p class="ev-text">'+esc(e.text)+'</p>'+
       '<button type="button" class="btn ev-back" data-ev="back">'+port().icon('left',16)+' Все улики</button></div>';
   }
+  // Clues found since the notebook was last opened light a counter on the button.
+  function unseenNotes(){
+    const s=state(),total=(s.evidence||[]).length;
+    return Math.max(0,total-(Number(s.notesSeen)||0));
+  }
+  function notesBadge(){
+    const badge=run?.main.querySelector('.ev-badge');if(!badge)return;
+    const n=run.practice?0:unseenNotes();
+    badge.hidden=!n;badge.textContent=n>9?'9+':String(n);
+    badge.closest('button')?.setAttribute('aria-label',n?'Улики, новых: '+n:'Улики');
+  }
   function showNotes() {
+    const s=state();
+    run.freshNotes=unseenNotes();
     port().modal({title:'Улики',body:notesGrid()});
+    s.notesSeen=(s.evidence||[]).length;persist();notesBadge();
   }
   document.addEventListener('click',event=>{
     const b=event.target.closest?.('[data-ev]'),box=document.querySelector('#modal-content .menu-body');

@@ -212,3 +212,14 @@
 @keyframes cp-card-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cp-card-out { to { opacity: 0; } }
 :root[data-reduced="true"] .cp-chapter-card { animation: none; }
+
+/* Счётчик новых улик */
+.cp-hud .game-notes { position: relative; }
+.ev-badge { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center; font: 700 13px/1 system-ui,sans-serif;
+  color: #fff; background: #c0392b; box-shadow: 0 0 0 2px #fbe6b6, 0 2px 4px #0006; animation: ev-pulse 1.6s ease-in-out infinite; }
+.ev-badge[hidden] { display: none; }
+@keyframes ev-pulse { 50% { transform: scale(1.15); } }
+:root[data-reduced="true"] .ev-badge { animation: none; }
+.ev-new { position: absolute; right: 4px; top: 4px; padding: 1px 6px; border-radius: 4px; font: 700 11px/1.4 system-ui,sans-serif;
+  color: #fff; background: #c0392b; }
