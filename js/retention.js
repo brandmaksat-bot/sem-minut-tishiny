@@ -135,9 +135,15 @@ window.Retention = (() => {
     let visit=m.checks[key];
     if(!visit || (isReturn && (visit.day!==today() || visit.done))){
       visit=m.checks[key]={
-        targets:isReturn?window.LessonGate.fieldAllowed(review).filter(i=>window.LessonGate.fieldVoiced(i)):[...current,...older(chapter,chapter===6?4:2)],
-        book:[],visual:[],valid:[],seen:{},players:{},nextRole:0,round:null,done:false,day:today()
+        targets:isReturn?window.LessonGate.fieldAllowed(review).filter(i=>window.LessonGate.fieldVoiced(i)):[...current],
+        book:[],visual:[],valid:[],seen:{},players:{},nextRole:0,round:null,done:false,day:today(),short:true
       };
+    }
+    // The radio check is four calls in all: the chapter's four letters, two for each partner.
+    // A letter answered wrongly comes back later. Older visits also carried earlier letters.
+    if(!visit.short){
+      if(!isReturn)visit.targets=visit.targets.filter(i=>current.includes(i));
+      visit.short=true;
     }
     // Older builds stored a joint relay without recording which partner answered.
     visit.players ||= {};
@@ -156,28 +162,16 @@ window.Retention = (() => {
     const glyph=i=>'<bdi lang="ar" dir="rtl">'+LETTERS[i].glyph+'</bdi>';
     const quiet=i=>!audible() || quietOnFailure || !window.LessonGate.fieldVoiced(i) || voicePool().length<3;
 
+    // One correct answer settles a letter for this visit.
     function needs(i) {
-      if(quiet(i))return !visit.visual.includes(i) && !visit.valid.includes(i);
-      if(isReturn || !current.includes(i))return !visit.valid.includes(i);
-      return !qualified(i) || visit.players[i]!==3;
+      return !visit.visual.includes(i) && !visit.valid.includes(i);
     }
-    function chooseTarget(todo,all) {
+    function chooseTarget(todo) {
       const byTurns=(a,b)=>(visit.seen[a]||0)-(visit.seen[b]||0);
-      const ready=shuffle(todo).filter(spaced).sort(byTurns);
-      if(ready.length)return ready.find(k=>assignRole(k)===visit.nextRole)??ready[0];
-      // The least recently seen unfinished call grows one distinct intervening
-      // letter per turn, even when it is the only one left in a return visit.
-      const oldest=[...todo].sort((a,b)=>entry(a).last-entry(b).last)[0];
-      const between=intervening(oldest);
-      const spacer=shuffle(all).filter(i=>i!==oldest && !between.has(i)).sort(byTurns)[0];
-      if(spacer!==undefined && all.length>=3)return spacer;
-      return oldest;
+      const order=shuffle(todo).sort(byTurns);
+      return order.find(k=>k!==visit.book.at(-1))??order[0];
     }
-    function assignRole(i) {
-      if(!isReturn && current.includes(i)){
-        if(visit.players[i]===1)return 1;
-        if(visit.players[i]===2)return 0;
-      }
+    function assignRole() {
       return visit.nextRole;
     }
     function newTrial(){
@@ -187,7 +181,7 @@ window.Retention = (() => {
         if(isReturn)m.lastReturn=today();
         port().persist();return;
       }
-      const i=chooseTarget(todo,all),e=entry(i),visual=quiet(i);
+      const i=chooseTarget(todo),e=entry(i),visual=quiet(i);
       const missing=e.repairs.find(k=>skills.includes(k)) || skills.find(k=>!e.passes.includes(k));
       const practice=missing||skills[(visit.seen[i]||0)%skills.length];
       visit.round={i,role:assignRole(i),visual,reverse:!visual && practice==='chooseVoice',kind:'name',
@@ -213,7 +207,8 @@ window.Retention = (() => {
       });
     }
     function selectionReady(q) {
-      return q.selectionReady && q.heard.includes(q.selected) && q.heard.length>=Math.min(2,q.options.length);
+      // Hearing the right record first is enough: the other records are optional.
+      return q.selectionReady && q.heard.includes(q.selected);
     }
     function grade(pick) {
       const q=visit.round;
@@ -225,10 +220,8 @@ window.Retention = (() => {
       const ok=pick===q.i;
       const accepted=observe(q.i,{chapter,kind:q.kind,direction:q.reverse?'reverse':'forward',correct:ok,
         assisted:q.visual||q.revealed,visual:q.visual,deferSave:true});
-      if(ok && accepted){
-        if(!visit.valid.includes(q.i))visit.valid.push(q.i);
-        visit.players[q.i]=(visit.players[q.i]||0)|(1<<q.role);
-      }
+      if(ok && !q.visual && !visit.valid.includes(q.i))visit.valid.push(q.i);
+      if(ok && accepted)visit.players[q.i]=(visit.players[q.i]||0)|(1<<q.role);
       if(ok && q.visual && !visit.visual.includes(q.i))visit.visual.push(q.i);
       if(!ok){
         visit.valid=visit.valid.filter(i=>i!==q.i);visit.visual=visit.visual.filter(i=>i!==q.i);
@@ -244,7 +237,7 @@ window.Retention = (() => {
       const go=host.querySelector('[data-rt="grade"]');
       if(go){
         go.disabled=!selectionReady(q);
-        go.textContent=!go.disabled?'Выбрать запись':playing!==null?'Слушаем…':q.heard.length?'Послушай ещё одну':'Послушай две записи';
+        go.textContent=!go.disabled?'Выбрать эту запись':playing!==null?'Слушаем…':'Послушай запись';
       }
       for(const b of host.querySelectorAll('[data-rt="choose"]'))b.disabled=!q.visual && !q.played;
       for(const b of host.querySelectorAll('[data-rt="sample"]')) {

@@ -177,3 +177,16 @@
 .cp-lesson{container-type:size;}
 .cp-lesson .cp-leaf{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90cqw,calc(75cqh - 108px));height:auto;aspect-ratio:3/4;}
 @media (max-height:460px){.cp-lesson .cp-leaf{width:min(88cqw,calc(75cqh - 82px));}.cp-letter{font-size:min(34cqw,25cqh);}}
+
+/* Кнопка «Улики» и блокнот улик */
+.cp-hud-group { display: flex; gap: 8px; align-items: flex-start; }
+.ev-notes { max-height: min(62vh,520px); overflow-y: auto; padding-right: 4px; }
+.ev-goal { margin: 2px 0 12px; }
+.ev-empty { opacity: .85; }
+.ev-chapter { margin: 14px 0 6px; font-size: 1.02em; font-weight: 600; border-bottom: 1px solid #93774d8c; padding-bottom: 4px; }
+.ev-list { list-style: none; margin: 0; padding: 0; }
+.ev-list li { margin: 0 0 10px; line-height: 1.38; }
+.ev-list li b { display: block; }
+@media (max-width: 430px) {
+  .cp-root:not(.cp-mode-room) .cp-hud-group span { display: none; }
+}

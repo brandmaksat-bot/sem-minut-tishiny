@@ -248,8 +248,9 @@ window.Campaign = (() => {
     const task=['field','lesson','recall','rehearsal'].includes(type);
     const leave=task?'<button type="button" class="hud-button game-exit" data-cp="leaveTask">'+port().icon('exit',16)+'<span>Выйти из задания</span></button>':
       '<button type="button" class="hud-button game-exit" data-ui="exit">'+port().icon('exit',16)+'<span>Выход</span></button>';
-    return '<div class="cp-hud">'+leave+
-      '<button type="button" class="hud-button game-menu" data-ui="menu">'+port().icon('menu',15)+'<span>Меню</span></button></div>';
+    const notes=run.practice?'':'<button type="button" class="hud-button game-notes" data-cp="notes">'+port().icon('journal',16)+'<span>Улики</span></button>';
+    return '<div class="cp-hud">'+leave+'<div class="cp-hud-group">'+notes+
+      '<button type="button" class="hud-button game-menu" data-ui="menu">'+port().icon('menu',15)+'<span>Меню</span></button></div></div>';
   }
 
   function makeShell(type) {
@@ -711,6 +712,7 @@ window.Campaign = (() => {
       }
       case 'radioReview':s.postscriptRadio=true;setPhase('recall');return;
       case 'leaveTask':leaveTask();return;
+      case 'notes':showNotes();return;
       case 'nextLine':s.step=Math.min(introRows().length,s.step+1);break;
       case 'previousLine':s.step=Math.max(0,s.step-1);break;
       case 'path':s.choices[s.chapter]=i;s.searchTalk='branch';fx('page');setPhase('search');return;
@@ -740,6 +742,22 @@ window.Campaign = (() => {
       default:return;
     }
     saveLocation();fx('page');persist();show();
+  }
+
+  // The notebook: the current goal and every clue found so far, chapter by chapter.
+  function showNotes() {
+    const s=state(),ch=chapter();
+    let body='<div class="ev-notes">';
+    if(ch.goal)body+='<p class="ev-goal"><b>Цель главы '+(s.chapter+1)+':</b> '+esc(ch.goal)+'</p>';
+    const found=(s.evidence||[]).filter(e=>Number.isInteger(e.chapter)&&CHAPTERS[e.chapter]);
+    if(!found.length)body+='<p class="ev-empty">Улик пока нет. Осматривай места, отмеченные знаком ✧.</p>';
+    for(let c=s.chapter;c>=0;c--){
+      const items=found.filter(e=>e.chapter===c);
+      if(!items.length)continue;
+      body+='<h3 class="ev-chapter">Глава '+(c+1)+' · '+esc(CHAPTERS[c].title)+'</h3><ul class="ev-list">'+
+        items.map(e=>'<li><b>'+esc(e.title)+'</b><span>'+esc(e.text)+'</span></li>').join('')+'</ul>';
+    }
+    port().modal({title:'Улики',body:body+'</div>'});
   }
 
   // Leave a route, a letter plate or the radio check and walk back into the chapter room.

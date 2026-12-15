@@ -4,7 +4,7 @@ window.Score = (() => {
   'use strict';
   const base = new URL('../assets/music/', document.currentScript.src);
   const theme = {home:'harbor',prologue:'prologue',story:'harbor',lesson:'harbor',fly:'fly',drive:'drive',pulse:'pulse',ending:'ending'};
-  const prefs = {sound:true,volume:.85,music:.72,effects:.78};
+  const prefs = {sound:true,volume:.85,music:.35,effects:.78};
   const MUSIC_LEVEL = .3;
   const holds = new Set();
   const renders = new Map(), recent = [];

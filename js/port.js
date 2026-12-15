@@ -78,7 +78,7 @@
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(Number(n))?Number(n):lo));
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const initial=()=>({version:1,savedAt:0,started:false,finished:false,prologueSeen:false,filmVersion:4,filmPage:0,chapter:0,phase:'arrival',step:0,clues:[],choices:[],course:0,queue:[],round:0,known:{},evidence:[],objects:{},
-    settings:{sound:true,volume:.85,voice:1,music:.67,effects:.76,pace:'normal',instant:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,large:false}});
+    settings:{sound:true,volume:.85,voice:1,music:.35,effects:.76,pace:'normal',instant:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,large:false}});
   function localCopy(){
     let raw=localStorage.getItem(key);
     // A save made in Telegram before per-account keys existed moves to the first account that opens the game.
@@ -105,6 +105,8 @@
       s.course=Math.floor(clamp(s.course,0,3));s.round=Math.floor(clamp(s.round,0,s.queue.length));
       for(const field of ['known','objects'])if(!s[field]||typeof s[field]!=='object'||Array.isArray(s[field]))s[field]={};
       for(const pref of ['volume','voice','music','effects'])s.settings[pref]=clamp(s.settings[pref],0,1);
+      // The default music level was halved on 15.12.2026; a slider nobody moved follows the new default.
+      if(!s.settings.musicQuiet){if(s.settings.music===.67)s.settings.music=.35;s.settings.musicQuiet=true;}
       return s;
     }catch{return base;}
   }
