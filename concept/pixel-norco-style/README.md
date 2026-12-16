@@ -9,3 +9,4 @@
 
 Сборка: `python3 sceneN.py` (нужны numpy, Pillow, fonttools; шрифт Spectral из assets/fonts конвертируется в /tmp/*.ttf).
 - `05-personazh.png` – свой персонаж вне игры, портрет по грудь на белом фоне (`char.py`).
+- `06-v-komnate.png` – тот же персонаж сидит на кухне (`room.py`).
