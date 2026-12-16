@@ -8,3 +8,4 @@
 - `04-sem-minut.png` – видение-коллаж.
 
 Сборка: `python3 sceneN.py` (нужны numpy, Pillow, fonttools; шрифт Spectral из assets/fonts конвертируется в /tmp/*.ttf).
+- `05-personazh.png` – свой персонаж вне игры, портрет по грудь на белом фоне (`char.py`).
